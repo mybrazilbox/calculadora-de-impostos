@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Impostos - Importação</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0F172A;
+            --secondary: #1E293B;
+            --accent: #3B82F6;
+            --accent-dark: #2563EB;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --bg: #F8FAFC;
+            --card: #FFFFFF;
+            --text: #1E293B;
+            --text-light: #64748B;
+            --border: #E2E8F0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        .calculator-card {
+            background: var(--card);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            animation: scaleIn 0.8s ease-out 0.2s backwards;
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+            padding: 30px;
+            color: white;
+        }
+
+        .card-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .card-body {
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .currency-symbol {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            font-weight: 500;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 15px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+            background: var(--bg);
+        }
+
+        input[type="number"] {
+            padding-left: 45px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            margin-top: 30px;
+            padding: 30px;
+            background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%);
+            border-radius: 15px;
+            border: 2px solid #BAE6FD;
+            display: none;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .results h3 {
+            color: var(--accent-dark);
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #BAE6FD;
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .result-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            color: var(--accent-dark);
+        }
+
+        .total-row {
+            margin-top: 15px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .total-row .result-label {
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+
+        .total-row .result-value {
+            font-size: 1.4rem;
+            color: var(--success);
+        }
+
+        .info-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: #FEF3C7;
+            border-left: 4px solid var(--warning);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: #92400E;
+        }
+
+        .info-box strong {
+            color: #78350F;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .card-body {
+                padding: 25px;
+            }
+
+            .results {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💼 Calculadora de Impostos</h1>
+            <p>Calcule os custos totais da sua importação</p>
+        </div>
+
+        <div class="calculator-card">
+            <div class="card-header">
+                <h2>📦 Dados da Encomenda</h2>
+            </div>
+
+            <div class="card-body">
+                <div class="form-group">
+                    <label for="productValue">Valor do Produto (USD)</label>
+                    <div class="input-wrapper">
+                        <span class="currency-symbol">$</span>
+                        <input type="number" id="productValue" step="0.01" min="0" value="100">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="shippingCost">Custo de Envio (USD)</label>
+                    <div class="input-wrapper">
+                        <span class="currency-symbol">$</span>
+                        <input type="number" id="shippingCost" step="0.01" min="0" value="20">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="exchangeRate">Taxa de Câmbio (USD → BRL)</label>
+                    <div class="input-wrapper">
+                        <span class="currency-symbol">R$</span>
+                        <input type="number" id="exchangeRate" step="0.01" min="0" value="5.00">
+                    </div>
+                </div>
+
+
+
+                <button onclick="calcular()" class="btn">Calcular Impostos</button>
+
+                <div id="results" class="results">
+                    <h3>📊 Resumo dos Custos</h3>
+                    <div class="result-row">
+                        <span class="result-label">Valor do Produto:</span>
+                        <span class="result-value" id="displayProductValue">R$ 0,00</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Custo de Envio:</span>
+                        <span class="result-value" id="displayShipping">R$ 0,00</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Imposto de Importação (60%):</span>
+                        <span class="result-value" id="displayImportTax">R$ 0,00</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">ICMS (17%):</span>
+                        <span class="result-value" id="displayICMS">R$ 0,00</span>
+                    </div>
+                    <div class="result-row total-row">
+                        <span class="result-label">💰 Valor Total:</span>
+                        <span class="result-value" id="displayTotal">R$ 0,00</span>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <strong>ℹ️ Importante:</strong> Esta calculadora considera o Imposto de Importação padrão de 60% + ICMS de 17% para remessas acima de US$ 50. Para valores abaixo de US$ 50, pode haver isenção fiscal dependendo das regras atuais da Receita Federal.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calcular() {
+            // Pegar valores dos inputs
+            var productValue = parseFloat(document.getElementById('productValue').value) || 0;
+            var shippingCost = parseFloat(document.getElementById('shippingCost').value) || 0;
+            var exchangeRate = parseFloat(document.getElementById('exchangeRate').value) || 5.00;
+            var importTaxRate = 0.60; // 60% fixo
+
+            // Calcular em BRL
+            var productValueBRL = productValue * exchangeRate;
+            var shippingCostBRL = shippingCost * exchangeRate;
+            
+            // Base para imposto (produto + frete)
+            var taxBase = productValueBRL + shippingCostBRL;
+            
+            // Imposto de importação (60%)
+            var importTax = taxBase * importTaxRate;
+            
+            // Base do ICMS inclui produto + frete + imposto
+            var icmsBase = taxBase + importTax;
+            
+            // Cálculo do ICMS (17%)
+            var icms = (icmsBase * 0.17) / (1 - 0.17);
+            
+            // Total
+            var total = taxBase + importTax + icms;
+
+            // Mostrar resultados
+            document.getElementById('displayProductValue').textContent = formatarMoeda(productValueBRL);
+            document.getElementById('displayShipping').textContent = formatarMoeda(shippingCostBRL);
+            document.getElementById('displayImportTax').textContent = formatarMoeda(importTax);
+            document.getElementById('displayICMS').textContent = formatarMoeda(icms);
+            document.getElementById('displayTotal').textContent = formatarMoeda(total);
+
+            // Exibir div de resultados
+            document.getElementById('results').classList.add('show');
+        }
+
+        function formatarMoeda(valor) {
+            return 'R$ ' + valor.toLocaleString('pt-BR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+    </script>
+</body>
+</html>
